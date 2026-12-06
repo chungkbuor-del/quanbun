@@ -159,6 +159,9 @@
 <div id="inventory-list"></div>
 
 </div>
+
+
+</div>
         <div class="container-fluid">
             <div class="admin-card">
                 <h5 class="text-center fw-bold text-primary">📝 TẠO ĐƠN MỚI</h5>
@@ -265,7 +268,7 @@
         document.getElementById('r-start').valueAsDate = now;
         document.getElementById('r-end').valueAsDate = now;
         document.getElementById('exp-date').valueAsDate = now;
-        document.getElementById('ts-date').valueAsDate = now;
+    
 
         window.toggleAdminPanel = () => { document.getElementById('admin-panel').classList.toggle('show'); };
         window.openPage = (pageId) => { document.getElementById(pageId).classList.add('show'); document.getElementById('admin-panel').classList.remove('show'); };
@@ -353,8 +356,8 @@ price: parseInt(price)
             snap.forEach(d => { allExpenses.push({ id: d.id, ...d.data() }); });
             renderExpenses();
             });
-        
-   
+    
+      
 
         window.renderExpenses = () => {
             const list = document.getElementById('expense-list');
@@ -778,22 +781,8 @@ revenueChart = new Chart(ctx,{
             const snap = await getDocs(query(collection(db, "orders"), where("trangThai", "==", "da_thanh_toan")));
             await Promise.all(snap.docs.map(d => deleteDoc(d.ref))); alert("Đã xóa!");
         };
-        // ===== DANH SÁCH NHÂN VIÊN ĐỂ GỢI Ý =====
-window.capNhatDanhSachNhanVien = () => {
-
-const datalist = document.getElementById("dsNhanVien");
-if(!datalist) return;
-
-let names = [...new Set(allTimesheets.map(t => t.name))];
-
-datalist.innerHTML = "";
-
-names.forEach(n=>{
-datalist.innerHTML += `<option value="${n}">`;
-});
-
-};
-
+       
+    
 
         // ===== INVENTORY =====
 
