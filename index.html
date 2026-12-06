@@ -197,65 +197,81 @@ document.getElementById("ten-khach").value = tenSan;
             document.getElementById('total-price').innerText = total.toLocaleString() + "đ";
         }
 
-        // 3. Gửi đơn hàng (Đã sửa lỗi No document to update)
-        window.guiDonHang = async () => {
-            const ten = tenSan;
-            const note = document.getElementById('ghi-chu-don').value.trim();
-            const items = Object.values(cart);
-            const btn = document.getElementById('btn-gui-don');
-
        
+// 3. GỬI ĐƠN HÀNG MỚI HOÀN TOÀN
 
-if (items.length === 0) {
-    alert("Vui lòng chọn món!");
-    return;
-}
+window.guiDonHang = async () => {
 
-            try {
-                btn.disabled = true;
-                btn.innerText = "ĐANG GỬI...";
+    const ten = tenSan;
+    const note = document.getElementById('ghi-chu-don').value.trim();
 
-                const orderId = localStorage.getItem('lastOrderId');
-                const orderData = {
-                    khach: ten, 
-                    note: note, 
-                    danhSachMon: items,
-                    tongTien: items.reduce((s, i) => s + (i.price * i.qty), 0),
-                    trangThai: "dang_cho", 
-                    thoiGian: serverTimestamp(),
-                    vuaCapNhat: true
-                };
+    const items = Object.values(cart).map(i => ({
+        name: i.name,
+        price: i.price,
+        qty: i.qty
+    }));
 
-                let isProcessed = false;
+    const btn = document.getElementById('btn-gui-don');
 
-                // Nếu có ID cũ, thử cập nhật
-                if (orderId) {
-                    try {
-                        await updateDoc(doc(db, "orders", orderId), orderData);
-                        isProcessed = true;
-                    } catch (err) {
-                        console.warn("Đơn cũ đã bị xóa hoặc lỗi, đang tạo đơn mới...");
-                    }
-                }
+    // Kiểm tra món
+    if (items.length === 0) {
+        alert("Vui lòng chọn món!");
+        return;
+    }
 
-                // Nếu không có ID cũ hoặc cập nhật thất bại, tạo đơn mới hoàn toàn
-                if (!isProcessed) {
-                    const docRef = await addDoc(collection(db, "orders"), orderData);
-                    localStorage.setItem('lastOrderId', docRef.id);
-                }
-localStorage.setItem('lastOrder', JSON.stringify(orderData));
-localStorage.setItem('lastOrderTime', Date.now());
-                renderOrderHistory(orderData);
-                alert("Đơn hàng đã được gửi đến quán!");
+    try {
 
-            } catch(e) { 
-                console.error(e);
-                alert("Lỗi kết nối Firebase! Vui lòng thử lại."); 
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "GỬI ĐƠN";
-            }
+        btn.disabled = true;
+        btn.innerText = "ĐANG GỬI...";
+
+        const orderData = {
+            khach: ten,
+            san: soSan,
+            note: note,
+            danhSachMon: items,
+
+            tongTien: items.reduce(
+                (s, i) => s + (i.price * i.qty), 0
+            ),
+
+            trangThai: "dang_cho",
+            thoiGian: serverTimestamp(),
+            vuaCapNhat: true
         };
+
+        // LUÔN TẠO ĐƠN MỚI
+        const docRef = await addDoc(
+            collection(db, "orders"),
+            orderData
+        );
+
+        alert(
+            "ĐÃ GỬI ĐƠN THÀNH CÔNG!\n" +
+            "SÂN: " + ten +
+            "\nMÃ ĐƠN: " + docRef.id
+        );
+
+        // XÓA GIỎ HÀNG SAU KHI GỬI
+        cart = {};
+        renderUI();
+
+        // Xóa ghi chú cũ
+        document.getElementById('ghi-chu-don').value = "";
+
+    } catch (e) {
+
+        console.error(e);
+        alert("Lỗi kết nối Firebase! Vui lòng thử lại.");
+
+    } finally {
+
+        btn.disabled = false;
+        btn.innerText = "GỬI ĐƠN";
+
+    }
+};
+    
+      
 
         // 4. Hiển thị trạng thái hoàn tất
         function renderOrderHistory(order) {
@@ -297,37 +313,7 @@ localStorage.setItem('lastOrderTime', Date.now());
             }
         };
 
-       // ⭐ realtime theo dõi trạng thái đơn để auto reset
-const lastIdRealtime = localStorage.getItem("lastOrderId");
-
-if (lastIdRealtime) {
-    onSnapshot(doc(db, "orders", lastIdRealtime), (snap) => {
-        if (!snap.exists()) return;
-
-        const data = snap.data();
-
-        // ⭐ reset khi thanh toán HOẶC huỷ
-        if (
-            data.trangThai === "da_thanh_toan" ||
-            data.trangThai === "da_huy"
-        ) {
-
-            localStorage.removeItem("lastOrder");
-            localStorage.removeItem("lastOrderId");
-            localStorage.removeItem("lastOrderTime");
-
-            cart = {};
-
-            // reset giao diện
-            document.getElementById('order-success-msg').classList.add('d-none');
-            document.getElementById('input-section').classList.remove('d-none');
-            document.getElementById('display-menu').classList.remove('d-none');
-            document.getElementById('cart-container').classList.remove('d-none');
-
-            alert("❗ Đơn đã kết thúc. Bạn có thể đặt món mới.");
-        }
-    });
-}
+     
     </script>
 </body>
 </html>
