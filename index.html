@@ -39,10 +39,28 @@
     <div class="container py-3">
         <h3 class="text-center fw-bold text-danger mb-4">🍜 THỰC ĐƠN</h3>
         
-        <div id="input-section" class="card p-3 mb-2 border-0 shadow-sm">
-            <input type="text" id="ten-khach" class="form-control mb-2 border-danger shadow-none" placeholder="Nhập tên của bạn...">
-            <input type="text" id="ghi-chu-don" class="form-control shadow-none" placeholder="Ghi chú (vd:TÊN KH,...)">
-        </div>
+        
+<div id="input-section" class="card p-3 mb-2 border-0 shadow-sm">
+
+    <!-- TÊN SÂN TỰ ĐỘNG -->
+    <div class="text-center mb-3">
+        <h4 class="fw-bold text-danger mb-1" id="ten-san">
+            ĐANG XÁC ĐỊNH SÂN...
+        </h4>
+        <small class="text-muted">Thông tin sân được nhận diện từ mã QR</small>
+    </div>
+
+    <!-- LƯU TÊN SÂN ĐỂ GỬI FIREBASE -->
+    <input type="hidden" id="ten-khach">
+
+    <!-- GHI CHÚ -->
+    <input type="text"
+        id="ghi-chu-don"
+        class="form-control shadow-none"
+        placeholder="Ghi chú đơn hàng...">
+
+</div>
+
 
         <div id="display-menu"><div class="text-center p-5">Đang tải thực đơn...</div></div>
 
@@ -87,6 +105,42 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         let cart = {};
+        // ==================================
+//  NHẬN DIỆN SÂN TỪ MÃ QR
+// ==================================
+
+const params = new URLSearchParams(window.location.search);
+
+// Lấy số sân từ đường dẫn QR
+const soSan = params.get("san");
+
+// Danh sách 7 sân hợp lệ
+const danhSachSan = ["1", "2", "3", "4", "5", "6", "7"];
+
+// Kiểm tra mã QR
+if (!danhSachSan.includes(soSan)) {
+
+    document.body.innerHTML = `
+        <div class="container text-center py-5">
+            <h3 class="text-danger fw-bold">
+                KHÔNG XÁC ĐỊNH ĐƯỢC SÂN
+            </h3>
+            <p>Vui lòng quét mã QR tại sân.</p>
+        </div>
+    `;
+
+    throw new Error("Mã QR sân không hợp lệ");
+}
+
+// Tạo tên sân
+const tenSan = "SÂN " + soSan;
+
+// Hiển thị tên sân lên màn hình
+document.getElementById("ten-san").innerText =
+    "🍜 ĐẶT MÓN - " + tenSan;
+
+// Tự động điền tên sân
+document.getElementById("ten-khach").value = tenSan;
 
         // 1. Tải Menu
         onSnapshot(query(collection(db, "MENU"), orderBy("createdAt", "desc")), (snap) => {
@@ -145,31 +199,12 @@
 
         // 3. Gửi đơn hàng (Đã sửa lỗi No document to update)
         window.guiDonHang = async () => {
-            const ten = document.getElementById('ten-khach').value.trim();
+            const ten = tenSan;
             const note = document.getElementById('ghi-chu-don').value.trim();
             const items = Object.values(cart);
             const btn = document.getElementById('btn-gui-don');
 
-            if (!ten) {
-    const inputTen = document.getElementById('ten-khach');
-
-    alert("Vui lòng nhập tên!");
-
-    inputTen.focus();
-    inputTen.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
-
-    // ⭐ thêm rung ở đây
-    inputTen.classList.add("shake-error");
-
-    setTimeout(() => {
-        inputTen.classList.remove("shake-error");
-    }, 400);
-
-    return;
-}
+       
 
 if (items.length === 0) {
     alert("Vui lòng chọn món!");
