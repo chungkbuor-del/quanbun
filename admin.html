@@ -290,7 +290,7 @@
             const dataList = document.getElementById('category-datalist');
             list.innerHTML = ""; menuItems = [];
             let grouped = {};
-            let allCats = new Set(["BÚN-BÁNH CANH", "BÒ NÉ", "KHÁC"]);
+            let allCats = new Set(["NƯỚC", "DỊCH VỤ", "PHỤ KIỆN"]);
             snap.forEach(d => { 
                 const data = d.data(); const item = {id: d.id, ...data}; menuItems.push(item); 
                 if(data.category) {
